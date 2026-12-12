@@ -128,18 +128,11 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
 .ds.drag{border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .ring{position:fixed;z-index:21;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,160,0) 58%,rgba(255,190,170,.32) 66%,rgba(255,158,184,.12) 70%,rgba(255,158,184,0) 72%)}
 .top{padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 6px max(4vw,16px,env(safe-area-inset-left));display:grid;gap:12px}
-.prog{display:flex;gap:8px;align-items:center;min-height:44px;margin:-4px 0}
-/* a contact strip of the day: what's here, what's next, tap to jump */
-.prog button{position:relative;flex:none;width:28px;height:36px;padding:0;border-radius:6px;overflow:hidden;display:grid;place-items:center;background:var(--chip);color:var(--ink);opacity:.42;transform:scale(.88);transition:opacity 200ms ease,transform 260ms var(--out),box-shadow 200ms ease}
-.prog button::before{content:"";position:absolute;inset:-4px}
-.prog button.seen{opacity:.7}
-.prog button.on{opacity:1;transform:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
-.prog button:active{transform:scale(.84)}
-.prog button.on:active{transform:scale(.97)}
-.prog img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.prog svg{width:13px;height:13px}
-@media (hover:hover) and (pointer:fine){.prog button:not(.on):hover{opacity:.9}}
-@media (prefers-reduced-motion:reduce){.prog button{transition:opacity 200ms ease,box-shadow 200ms ease}}
+.prog{display:flex;gap:6px;align-items:center;min-height:44px;margin:-14px 0 -8px}
+/* dots: the current one stretches into a pill, and the stretch follows the swipe so the pill glides from dot to dot */
+.prog button{position:relative;flex:none;width:6px;height:6px;padding:0;border-radius:3px;background:var(--track);transition:background-color 200ms ease}
+.prog button::before{content:"";position:absolute;inset:-19px -3px}
+.prog button.on{background:var(--accent)}
 .row{display:flex;align-items:center;gap:14px}
 .back{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 18px 0 12px;border-radius:999px;background:var(--chip);font-weight:500;transition:transform 150ms var(--out),background-color 150ms ease}
 .back:active{transform:scale(.97)}
@@ -729,10 +722,8 @@ function fill(d) {
   const D = GREETING.days[d], st = styleOf(d);
   layer.className = `ds t-${st}${HAND.includes(st) ? ' hand' : ''}${LIGHT.includes(st) ? ' light' : ''}`;
   const total = D.items.length + 1;
-  layer.querySelector('.prog').innerHTML = D.items.map((it, k) => isPhoto(it)
-    ? `<button type="button" data-k="${k}" aria-label="Photo ${k + 1} of ${total}"><img src="${it.thumb || src(d, k)}" alt="" draggable="false" decoding="async"></button>`
-    : `<button type="button" data-k="${k}" aria-label="Note ${k + 1} of ${total}">${SPARK}</button>`).join('')
-    + `<button type="button" data-k="${D.items.length}" aria-label="${d === N - 1 ? 'The end' : 'Next day'}, ${total} of ${total}">${ARROW_R}</button>`;
+  layer.querySelector('.prog').innerHTML = D.items.map((it, k) => `<button type="button" data-k="${k}" aria-label="${isPhoto(it) ? 'Photo' : 'Note'} ${k + 1} of ${total}"></button>`).join('')
+    + `<button type="button" data-k="${D.items.length}" aria-label="${d === N - 1 ? 'The end' : 'Next day'}, ${total} of ${total}"></button>`;
   layer.querySelector('.date').textContent = D.date;
   layer.querySelector('.dh').textContent = D.title;
   layer.setAttribute('aria-label', D.title);
@@ -741,9 +732,14 @@ function fill(d) {
 }
 function onScroll() {
   const tr = track(), w = tr.clientWidth || 1, p = tr.scrollLeft / w;
+  layer.querySelectorAll('.prog button').forEach((b, j) => {
+    const t = Math.max(0, 1 - Math.abs(p - j));                       // 1 on this slide, fading to 0 one slide away
+    b.style.width = (6 + 16 * t).toFixed(1) + 'px';
+    b.style.backgroundColor = `color-mix(in oklab, var(--accent) ${Math.round(t * 100)}%, var(--track))`;
+  });
   const i = Math.round(p);
   if (i === idx) return; idx = i;
-  layer.querySelectorAll('.prog button').forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('seen', j < i); b.toggleAttribute('aria-current', j === i); });
+  layer.querySelectorAll('.prog button').forEach((b, j) => { b.classList.toggle('on', j === i); b.toggleAttribute('aria-current', j === i); });
   const s = tr.children[i]; if (s && s.classList.contains('note')) s.classList.add('seen');
   layer.querySelector('.prev').disabled = i <= 0;
   layer.querySelector('.next').disabled = i >= tr.children.length - 1;
