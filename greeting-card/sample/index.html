@@ -136,7 +136,7 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
 .scrub{position:absolute;z-index:2;left:50%;bottom:calc(2px + env(safe-area-inset-bottom));width:min(240px,56vw);height:44px;transform:translateX(-50%);touch-action:none;cursor:pointer;border-radius:22px;outline-offset:-6px}
 .scrub .st{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--track)}
 .scrub .th{position:absolute;left:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.25);transition:height 150ms var(--out),margin-top 150ms var(--out)}
-.scrub.drag .th,.scrub:active .th{height:12px;margin-top:-6px}
+.scrub.drag .th{height:12px;margin-top:-6px}
 .scrub.drag{cursor:grabbing}
 .track.scrubbing{scroll-snap-type:none}
 .row{display:flex;align-items:center;gap:14px}
@@ -837,24 +837,34 @@ function wireIdle(L) {
   wake();
 }
 
-/* scrubber: press anywhere on it to jump, drag to scrub through the photos 1:1, let go to settle on the nearest */
+/* scrubber: nothing moves on press. Once the pointer travels a few pixels it scrubs, relative to where it started
+   (wherever on the track you grab it), and letting go settles on the nearest photo */
 function wireScrub(sc) {
-  let id = null;
-  const at = e => {                                                  // pointer x → continuous slide position
-    const r = sc.getBoundingClientRect(), th = sc.querySelector('.th').offsetWidth, n = track().children.length;
-    const f = Math.max(0, Math.min(1, (e.clientX - r.left - th / 2) / Math.max(1, r.width - th)));
-    return f * (n - 1);
-  };
-  const to = p => { const tr = track(); tr.scrollLeft = p * tr.clientWidth; };
+  let g = null;
+  const span = () => Math.max(1, sc.clientWidth - sc.querySelector('.th').offsetWidth);
   sc.addEventListener('pointerdown', e => {
-    if (e.button > 0 || id !== null) return;
+    if (e.button > 0 || g) return;
     e.stopPropagation();
-    id = e.pointerId; sc.setPointerCapture(id); sc.classList.add('drag'); track().classList.add('scrubbing');
-    to(at(e));
+    const tr = track();
+    g = { id: e.pointerId, x: e.clientX, p0: tr.scrollLeft / tr.clientWidth, on: false };
+    sc.setPointerCapture(e.pointerId);
   });
-  sc.addEventListener('pointermove', e => { if (e.pointerId === id) to(at(e)); });
+  sc.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x;
+    if (!g.on) {
+      if (Math.abs(dx) < 4) return;
+      g.on = true; g.x = e.clientX; sc.classList.add('drag'); track().classList.add('scrubbing');
+      return;
+    }
+    const tr = track(), n = tr.children.length;
+    const p = Math.max(0, Math.min(n - 1, g.p0 + (e.clientX - g.x) / span() * (n - 1)));
+    tr.scrollLeft = p * tr.clientWidth;
+  });
   const up = e => {
-    if (e.pointerId !== id) return; id = null;
+    if (!g || e.pointerId !== g.id) return;
+    const was = g.on; g = null;
+    if (!was) return;                                                  // a tap: leave the photo where it is
     sc.classList.remove('drag');
     const tr = track(), k = Math.round(tr.scrollLeft / tr.clientWidth);
     tr.classList.remove('scrubbing');
