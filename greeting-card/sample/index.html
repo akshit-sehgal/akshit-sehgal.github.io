@@ -168,6 +168,8 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
 .nav{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:var(--chip);display:none;place-items:center;transition:background-color 150ms ease,transform 150ms var(--out),opacity 150ms ease}
 .nav:active{transform:scale(.97)}
 .nav[disabled]{opacity:0;pointer-events:none}
+/* the arrows step back while the mouse rests, so the photo has the stage; they return on any movement, key, hover or focus */
+.ds.idle .nav:not(:hover):not(:focus-visible){opacity:0;transition:background-color 150ms ease,transform 150ms var(--out),opacity 500ms ease}
 .nav svg{width:22px;height:22px}
 .prev{left:max(2vw,12px)}.next{right:max(2vw,12px)}
 @media (hover:hover) and (pointer:fine){.nav{display:grid}.nav:hover{background:var(--chip-h)}}
@@ -780,6 +782,7 @@ function open(d, x, y) {
   fill(d);
   track().addEventListener('scroll', onScroll, { passive: true });
   wireScrub(layer.querySelector('.scrub'));
+  wireIdle(layer);
   wireDismiss(layer);
   home.inert = true;
   requestAnimationFrame(() => layer.querySelector('.back').focus({ preventScroll: true }));
@@ -822,6 +825,15 @@ function switchDay(d) {
     tr.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: RM.matches ? 160 : 420, easing: OUT });
     layer.querySelector('.back').focus({ preventScroll: true });
   });
+}
+
+/* arrows fade after 2s without mouse movement or keys */
+function wireIdle(L) {
+  let t = 0;
+  const wake = () => { L.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => L.classList.add('idle'), 2000); };
+  L.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') wake(); });
+  L.addEventListener('keydown', wake);
+  wake();
 }
 
 /* scrubber: press anywhere on it to jump, drag to scrub through the photos 1:1, let go to settle on the nearest */
