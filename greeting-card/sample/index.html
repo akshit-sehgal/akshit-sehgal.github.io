@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drift birthday greeting</title>
+<meta name="claude:search" content="A birthday greeting page: a tilted wall of photos drifts diagonally behind a dark wine card with three candles you can blow out. Tapping any photo opens that day as a swipeable story of photos and short messages, opened with a spreading circle of light. Placeholder illustrated photos and sample messages.">
+<meta name="theme-color" content="#2e0a1d">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:ital,opsz,wght@1,9..144,400..600&display=swap">
+<style>
+:root{--bg:#2e0a1d;--card:#3b0a24;--ink:#fff0ea;--soft:#f4cfd8;--rose:#ff9eb8;--flame:#ffd27a;--ease:cubic-bezier(.32,.72,0,1);--out:cubic-bezier(.23,1,.32,1);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:16px/1.55 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-synthesis:none;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- home ---------- */
+.home{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.home.grabbing{cursor:grabbing}
+.par{position:absolute;inset:0;will-change:transform}
+.wall{position:absolute;left:50%;top:50%;display:flex;gap:14px;justify-content:center;transform:translate(-50%,-50%) rotate(-18deg)}
+.col{flex:none;width:var(--cw)}
+.strip{display:flex;flex-direction:column;gap:14px;will-change:transform}
+.tile{display:block;width:100%;border-radius:12px;overflow:hidden;transition:transform 160ms var(--out)}
+.tile:active{transform:scale(.97)}
+.tile img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#4d1230}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(46,10,29,.6) 0,rgba(46,10,29,.26) 30%,rgba(46,10,29,.06) 60%)}
+.vig{transition:opacity 1400ms ease-out}
+.home.wished .vig{opacity:.3}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bal{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;touch-action:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.bal svg{display:block;width:100%;height:100%;overflow:visible}
+/* the card: tilts as a whole, flips to the wish on the back */
+.plq{position:absolute;left:50%;top:50%;width:min(74vw,340px);translate:-50% -50%;cursor:auto;transform-style:preserve-3d;transform:perspective(900px)}
+.flip{display:grid;transform-style:preserve-3d;transition:transform 550ms cubic-bezier(.45,.05,.2,1)}
+.plq.flipped .flip{transition-duration:900ms}
+.plq.flipped .flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;overflow:hidden;padding:14px 18px 16px;background:var(--card);border-radius:20px;text-align:center;display:grid;gap:7px;justify-items:center;align-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 4px 10px rgba(0,0,0,.3),0 28px 70px rgba(0,0,0,.5)}
+.front{gap:0}.front .cake{margin-bottom:10px}.front h1{margin-bottom:10px}.front .msg{margin-bottom:12px}.front .mic{margin-top:10px}
+h1 .nm{margin-top:2px}
+.face.rear{transform:rotateY(180deg);gap:12px;padding:22px 22px 20px}
+.shine{position:absolute;top:0;bottom:0;left:-110%;width:320%;pointer-events:none;background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,225,238,.14) 50%,rgba(255,255,255,0) 62%)}
+h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif;display:grid;justify-items:center}
+.nm{font:500 clamp(42px,min(11.5vw,7.4vh),62px)/.95 Caveat,cursive;color:var(--rose);padding:0 .15em .04em;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);-webkit-mask-size:240% 100%;mask-size:240% 100%;-webkit-mask-position:0 0;mask-position:0 0}
+.boot .nm{animation:write 1600ms cubic-bezier(.45,.05,.4,1) 650ms both}
+@keyframes write{from{-webkit-mask-position:100% 0;mask-position:100% 0}}
+.ml{display:block;text-wrap:balance}
+.ml+.ml{margin-top:6px}
+.msg{color:var(--soft);font-size:14px;line-height:1.5;max-width:32ch;text-wrap:pretty;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hint{font-size:13px;line-height:1.45;color:var(--rose);min-height:1.45em;max-width:30ch;text-wrap:balance}
+.mic{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 15px 0 12px;border-radius:999px;background:rgba(255,158,184,.14);font-size:13px;font-weight:500;transition:background-color 150ms ease,transform 150ms var(--out)}
+.mic::before{content:"";position:absolute;inset:-4px 0}
+.mic[hidden]{display:none}
+.mic:active{transform:scale(.97)}
+.mic svg{width:16px;height:16px;flex:none}
+.mic[aria-pressed="true"]{background:rgba(255,158,184,.3)}
+.mic[aria-pressed="true"] svg{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (hover:hover) and (pointer:fine){.mic:hover{background:rgba(255,158,184,.22)}.again:hover{background:rgba(255,255,255,.17)}.snd:hover{background:rgba(70,16,44,.85)}}
+.wk{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--rose)}
+.wish{font:500 italic clamp(18px,4.6vw,23px)/1.38 "Fraunces",Georgia,serif;text-wrap:balance;max-width:24ch}
+.rear .hint{color:var(--soft)}
+.again{min-height:44px;padding:0 20px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px;font-weight:500;transition:background-color 150ms ease,transform 150ms var(--out)}
+.again:active{transform:scale(.97)}
+.snd{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(46,10,29,.72);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 6px 16px rgba(0,0,0,.3);transition:background-color 150ms ease,transform 150ms var(--out)}
+.snd:active{transform:scale(.97)}
+.snd svg{width:20px;height:20px}
+/* paper card: reads as one more printed thing lying on the photo wall, not a UI panel over it */
+.plq{transform:perspective(900px) rotate(-3deg)}
+.face{--c-ink:#3b0a24;--c-soft:#6e3c52;--c-rose:#b03a64;color:var(--c-ink);border-radius:12px;background:radial-gradient(120% 90% at 30% 0,#fffaf4 0,#f9efe4 60%,#f3e4d6 100%);box-shadow:0 0 0 1px rgba(59,10,36,.06) inset,0 0 0 6px rgba(255,255,255,.0) inset,0 2px 3px rgba(0,0,0,.28),0 20px 44px rgba(0,0,0,.5)}
+.face::before{content:"";position:absolute;inset:7px;border:1px solid rgba(176,58,100,.22);border-radius:7px;pointer-events:none}
+.face :focus-visible{outline-color:#2e0a1d}
+.face .msg{color:var(--c-soft)}
+.face .hint,.wk{color:var(--c-rose)}
+.rear .hint{color:var(--c-soft)}
+.nm{color:#c23b6a}
+.shine{background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 62%);mix-blend-mode:soft-light}
+.tier::after{background:rgba(59,10,36,.14)}
+.smoke{background:rgba(59,10,36,.3)}
+.mic{background:rgba(176,58,100,.1);color:var(--c-ink)}
+.mic[aria-pressed="true"]{background:rgba(176,58,100,.2)}
+.again{background:rgba(59,10,36,.08);color:var(--c-ink)}
+@media (hover:hover) and (pointer:fine){.mic:hover{background:rgba(176,58,100,.16)}.again:hover{background:rgba(59,10,36,.13)}}
+.note-s{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--soft);opacity:.7;pointer-events:none}
+.keys:focus-within{position:fixed!important;width:auto;height:auto;clip:auto;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:25;background:var(--card);padding:10px;border-radius:14px;display:grid;gap:4px;white-space:normal;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 20px 40px rgba(0,0,0,.4)}
+.keys button{min-height:44px;padding:0 12px;text-align:left;border-radius:8px}
+
+/* candles */
+.cake{display:grid;justify-items:center}
+.cands{display:flex;gap:2px;justify-content:center;margin-bottom:-17px;position:relative;z-index:0}
+.cakeimg{position:relative;z-index:1;width:190px;height:auto;aspect-ratio:440/162;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(59,10,36,.22))}
+.tier{position:relative;width:148px;height:30px;border-radius:10px 10px 7px 7px;background:radial-gradient(circle,#ffd27a 1.4px,transparent 1.9px) 5px 15px/21px 9px,radial-gradient(circle,#9fd8ff 1.4px,transparent 1.9px) 15px 19px/21px 9px,linear-gradient(#ffd3e0 0 8px,#8a2f55 8px)}
+.tier::before{content:"";position:absolute;left:0;right:0;top:6px;height:9px;background:radial-gradient(circle at 50% 0,#ffd3e0 5.5px,transparent 6px) 2px 0/16px 9px repeat-x}
+.tier::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-6px;height:5px;border-radius:3px;background:rgba(255,240,234,.28)}
+.cd{position:relative;width:44px;height:60px}
+.stick{position:absolute;left:50%;bottom:4px;width:9px;height:34px;margin-left:-4.5px;border-radius:3px;background:repeating-linear-gradient(160deg,oklch(0.985 0.012 80) 0 5px,oklch(0.6 0.19 8) 5px 10px);box-shadow:0 0 0 1px oklch(0.42 0.13 8 / 0.6),0 1px 2px oklch(0.3 0.08 20 / 0.35)}
+.fw{position:absolute;left:50%;bottom:26px;width:46px;height:46px;margin-left:-23px;transition:transform 240ms var(--out),opacity 240ms ease-out;pointer-events:none;transform-origin:50% 85%}
+.cake.blowing .flame{animation-duration:.35s}
+.glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,oklch(0.86 0.15 75 / 0.6),oklch(0.86 0.15 75 / 0) 68%)}
+.flame{position:absolute;left:50%;bottom:10px;width:11px;height:18px;margin-left:-5.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 75%,#fff 0 16%,oklch(0.92 0.14 95) 32%,oklch(0.76 0.18 58) 68%,oklch(0.63 0.2 38) 100%);filter:drop-shadow(0 0 1px oklch(0.55 0.2 35 / 0.7));transform-origin:50% 90%;animation:flick 1.6s ease-in-out infinite}
+.cd:nth-child(2) .flame{animation-delay:-.5s}.cd:nth-child(3) .flame{animation-delay:-1.1s}
+.smoke{position:absolute;left:50%;bottom:44px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(255,255,255,.5);opacity:0;pointer-events:none}
+.cd.out .fw{transform:scale(.2,.1);opacity:0}
+.cd.out .smoke{animation:smoke 1.1s ease-out}
+@keyframes flick{0%,100%{transform:rotate(-2deg) scale(1,1)}30%{transform:rotate(3deg) scale(.94,1.06)}60%{transform:rotate(-1deg) scale(1.04,.96)}}
+@keyframes smoke{0%{opacity:.7;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(6px,-34px) scale(3)}}
+
+/* entrance: wall settles, card rises, then candles ignite one by one */
+.boot .par{animation:wallIn 1400ms var(--out) both}
+.boot .plq{animation:plqIn 900ms var(--out) 250ms both}
+.boot .fw{animation:ignite 420ms var(--out) both}
+.boot .cd:nth-child(1) .fw{animation-delay:900ms}.boot .cd:nth-child(2) .fw{animation-delay:1040ms}.boot .cd:nth-child(3) .fw{animation-delay:1160ms}
+.boot .hint,.boot .note-s{animation:fadeIn 500ms ease-out 1450ms both}
+@keyframes wallIn{from{opacity:0;transform:scale(1.08)}}
+@keyframes plqIn{from{opacity:0;transform:translateY(26px) scale(.98)}}
+@keyframes ignite{from{opacity:0;transform:scale(.2)}}
+@keyframes fadeIn{from{opacity:0}}
+
+.cf{position:fixed;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:15}
+
+/* ---------- story ---------- */
+.ds{--accent:var(--rose);--on:var(--bg);--chip:rgba(255,255,255,.1);--chip-h:rgba(255,255,255,.17);--track:rgba(255,255,255,.2);--fw:0px;--fh:0px;--imgw:min(calc((var(--ih) - var(--fh)) * .8),calc(100vw - 40px - var(--fw)));--ih:min(calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);position:fixed;inset:0;z-index:20;background-color:var(--bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--ink);transition:background-color 400ms ease-out,color 400ms ease-out;display:grid;grid-template-rows:auto minmax(0,1fr);touch-action:pan-x;transform-origin:50% 30%}
+.ds.drag{border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.ring{position:fixed;z-index:21;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,160,0) 58%,rgba(255,190,170,.32) 66%,rgba(255,158,184,.12) 70%,rgba(255,158,184,0) 72%)}
+.top{padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 6px max(4vw,16px,env(safe-area-inset-left));display:grid;gap:12px}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--track);overflow:hidden}
+.prog b{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+.row{display:flex;align-items:center;gap:14px}
+.back{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 18px 0 12px;border-radius:999px;background:var(--chip);font-weight:500;transition:transform 150ms var(--out),background-color 150ms ease}
+.back:active{transform:scale(.97)}
+.back svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.back:hover{background:var(--chip-h)}}
+.date{font-size:13px;color:var(--accent)}
+.dh{font:600 italic clamp(19px,3vw,24px)/1.15 "Fraunces",Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-3px}
+.track::-webkit-scrollbar{display:none}
+.sl{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;align-content:center;gap:16px;padding:8px 20px calc(36px + env(safe-area-inset-bottom))}
+.fr{margin:0;display:grid;justify-items:center;gap:16px;width:fit-content;max-width:100%}
+.fr .cap{max-width:var(--imgw)}
+.pic{position:relative}
+.sl img{width:var(--imgw);max-width:none;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45);background:#4d1230}
+.cap{font:500 italic clamp(17px,2.4vw,21px)/1.35 "Fraunces",Georgia,serif;text-align:center;text-wrap:pretty;max-width:32ch;color:var(--soft);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nt{font:500 italic clamp(27px,5.4vw,44px)/1.24 "Fraunces",Georgia,serif;text-align:center;max-width:20ch;text-wrap:balance;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sl.note .nt,.sl.note .spark{opacity:0;transform:translateY(10px);transition:opacity 700ms ease-out,transform 700ms var(--out)}
+.sl.note .spark{transform:scale(.6);transition-duration:500ms}
+.sl.note.seen .nt,.sl.note.seen .spark{opacity:1;transform:none}
+.sl.note.seen .nt{transition-delay:120ms}
+.spark{width:28px;height:28px;color:var(--spark,var(--flame))}
+.end{display:grid;gap:16px;justify-items:center}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:48px;padding:0 26px;border-radius:999px;background:var(--accent);color:var(--on);font-weight:700;transition:transform 150ms var(--out),background-color 150ms ease}
+.btn.ghost{background:var(--chip);color:var(--ink);font-weight:500}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:color-mix(in oklab,var(--accent),#fff 18%)}.btn.ghost:hover{background:var(--chip-h)}}
+.nav{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:var(--chip);display:none;place-items:center;transition:background-color 150ms ease,transform 150ms var(--out),opacity 150ms ease}
+.nav:active{transform:scale(.97)}
+.nav[disabled]{opacity:0;pointer-events:none}
+.nav svg{width:22px;height:22px}
+.prev{left:max(2vw,12px)}.next{right:max(2vw,12px)}
+@media (hover:hover) and (pointer:fine){.nav{display:grid}.nav:hover{background:var(--chip-h)}}
+
+/* ---------- gallery styles, one per day (GREETING.days[].style) ---------- */
+.hand .cap{font:500 26px/1.15 Caveat,cursive}
+.hand .nt{font:500 clamp(34px,7.4vw,56px)/1.12 Caveat,cursive;max-width:18ch}
+.light{--chip:rgba(40,20,20,.08);--chip-h:rgba(40,20,20,.14);--track:rgba(40,20,20,.15);color-scheme:light}
+.light :focus-visible{outline-color:#000}
+
+/* polaroid: white instant-film frames, handwritten captions, slight tilt */
+.t-polaroid{--bg:#2b1913;--ink:#fff4ea;--soft:#f3d9c6;--accent:#ffbf8f;--spark:#ffbf8f;--fw:28px;--fh:30px}
+.t-polaroid .fr{background:#fbf7ef;padding:12px 12px 8px;gap:4px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.3),0 24px 50px rgba(0,0,0,.5);rotate:-1.6deg}
+.t-polaroid .sl:nth-child(even) .fr{rotate:1.4deg}
+.t-polaroid .sl img{border-radius:1px;box-shadow:none}
+.t-polaroid .cap{color:#3a2a22}
+
+/* film: black strip with sprocket holes, warm grade, typewriter captions */
+.t-film{--bg:#111;--ink:#f3eee3;--soft:#d9d2c3;--accent:#ffc94d;--spark:#ffc94d;--fw:24px;--fh:50px}
+.t-film .pic{padding:24px 10px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(243,238,227,.8) 0 9px,transparent 9px 21px) 6px 8px/100% 8px no-repeat,repeating-linear-gradient(90deg,rgba(243,238,227,.8) 0 9px,transparent 9px 21px) 6px calc(100% - 8px)/100% 8px no-repeat,#050505;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.t-film .sl img{border-radius:2px;box-shadow:none;filter:sepia(.18) saturate(.85) contrast(1.05)}
+.t-film .cap{font:500 13px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.t-film .date{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em}
+
+/* night: starry navy, photos glow like lanterns */
+.t-night{--bg:#0c0f2e;--ink:#f2f0ff;--soft:#cfd0f5;--accent:#ffd27a;--spark:#ffd27a;--fw:20px;--fh:10px;background-image:radial-gradient(1px 1px at 22px 34px,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 130px 86px,rgba(255,255,255,.7) 50%,transparent),radial-gradient(1px 1px at 206px 168px,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 70px 204px,rgba(255,220,150,.9) 50%,transparent),radial-gradient(1px 1px at 180px 20px,rgba(255,255,255,.6) 50%,transparent);background-size:240px 240px}
+.t-night .sl img{border-radius:24px;box-shadow:0 0 0 1px rgba(255,210,122,.35),0 0 60px rgba(255,190,110,.24),0 24px 60px rgba(0,0,0,.6)}
+.t-night .cap{color:var(--accent)}
+
+/* medal: race-day green, bold sans type, offset colour block */
+.t-medal{--bg:#0e2a23;--ink:#effff7;--soft:#bfe7d4;--accent:#7fe3b4;--spark:#7fe3b4;--fw:24px;--fh:14px}
+.t-medal .sl img{border-radius:6px;box-shadow:12px 12px 0 var(--accent)}
+.t-medal .cap{font:700 14px/1.45 "DM Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-top:6px}
+.t-medal .nt,.t-medal .dh{font-family:"DM Sans",system-ui,sans-serif;font-style:normal;font-weight:700;letter-spacing:-.015em}
+
+/* postcard: cream card with a stamp, sea-blue backdrop */
+.t-postcard{--bg:#0b3646;--ink:#f1fbff;--soft:#bfe3ee;--accent:#ffd49a;--spark:#ffd49a;--fw:32px;--fh:34px}
+.t-postcard .fr{background:#f7f0e2;padding:14px 14px 8px;gap:4px;border-radius:4px;box-shadow:0 24px 50px rgba(0,0,0,.45);outline:1.5px dashed rgba(11,54,70,.3);outline-offset:-7px}
+.t-postcard .sl img{border-radius:2px;box-shadow:none}
+.t-postcard .pic::after{content:"";position:absolute;top:10px;right:10px;width:40px;height:48px;border:3px dotted #f7f0e2;background:#ffd49a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d0475f' d='M12 21s-7-4.4-9.3-9C1.2 8.6 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.6 4.1 7-2.3 4.6-7.3 9-7.3 9z'/%3E%3C/svg%3E") center/20px no-repeat;rotate:6deg;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.t-postcard .cap{color:#24414c}
+
+/* home: warm cream room, arched-window photos */
+.t-home{--bg:#f6ebdf;--ink:#3b2430;--soft:#6b4a58;--accent:oklch(0.52 0.15 0);--on:#fff;--spark:oklch(0.52 0.15 0);--fw:20px;--fh:18px}
+.t-home .sl img{border-radius:50% 50% 14px 14px/40% 40% 14px 14px;box-shadow:0 0 0 8px #fff,0 22px 50px rgba(80,40,50,.22);background:#e9d3c4}
+.t-home .cap{color:var(--soft);margin-top:6px}
+
+/* scrapbook: butter-yellow page, taped-in photos */
+.t-scrap{--bg:#fbe3a6;--ink:#4a2812;--soft:#6e4626;--accent:oklch(0.52 0.15 45);--on:#fff;--spark:oklch(0.52 0.15 45);--fw:56px;--fh:22px}
+.t-scrap .pic{rotate:-2deg}
+.t-scrap .sl:nth-child(even) .pic{rotate:2deg}
+.t-scrap .sl img{border-radius:3px;box-shadow:0 0 0 7px #fffaf0,0 14px 30px rgba(90,50,10,.28)}
+.t-scrap .pic::before,.t-scrap .pic::after{content:"";position:absolute;top:-6px;width:84px;height:24px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.08);pointer-events:none}
+.t-scrap .pic::before{left:-26px;rotate:-38deg}
+.t-scrap .pic::after{right:-26px;rotate:38deg}
+.t-scrap .cap{color:var(--ink);margin-top:4px}
+
+/* bleed: edge-to-edge photos, caption over a soft shade */
+.t-bleed{--bg:#000;--ink:#fff;--soft:#f1f1f1;--accent:#ff9eb8}
+.t-bleed .top{grid-row:1;grid-column:1;z-index:1;align-self:start;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0))}
+.t-bleed .track{grid-row:1/3;grid-column:1}
+.t-bleed .sl:not(.note){padding:0;display:block}
+.t-bleed .fr{width:100%;height:100%;max-width:none;display:block;justify-items:stretch;position:relative}
+.t-bleed .pic{height:100%}
+.t-bleed .sl img{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.t-bleed .fr .cap{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:none;padding:90px 24px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72));color:#fff;font-size:clamp(21px,3.4vw,30px)}
+
+@media (prefers-reduced-motion: reduce){
+  .flame{animation:none}
+  .boot .par,.boot .plq,.boot .fw{animation-name:fadeIn}
+  .sl.note .nt,.sl.note .spark{transform:none;transition:opacity 200ms ease-out}
+  .cd.out .smoke{animation:none}
+  .boot .nm{animation:none}
+  .flip{transition:none}
+  .mic[aria-pressed="true"] svg{animation:none}
+}
+.t-bleed .date{color:#fff}
+</style>
+</head>
+<body>
+<main class="home boot" aria-label="Birthday greeting">
+  <div class="par"><div class="wall" aria-hidden="true"></div></div>
+  <div class="vig" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"></div>
+  <section class="plq" aria-label="Birthday card">
+    <div class="flip">
+      <div class="face front">
+        <div class="cake" role="group" aria-label="Candles">
+          <div class="cands">
+            <button type="button" class="cd" aria-label="Blow out candle 1"><span class="fw"><i class="glow"></i><i class="flame"></i></span><i class="smoke"></i><i class="stick"></i></button>
+            <button type="button" class="cd" aria-label="Blow out candle 2"><span class="fw"><i class="glow"></i><i class="flame"></i></span><i class="smoke"></i><i class="stick"></i></button>
+            <button type="button" class="cd" aria-label="Blow out candle 3"><span class="fw"><i class="glow"></i><i class="flame"></i></span><i class="smoke"></i><i class="stick"></i></button>
+          </div>
+          <img class="cakeimg" src="cake.webp" alt="" width="190" height="70" draggable="false">
+        </div>
+        <h1 id="hb"><span>Happy birthday,</span><span class="nm" id="nm"></span></h1>
+        <p class="msg" id="msg"></p>
+        <p class="hint" aria-live="polite">Tap the candles to make a wish, then drag the photos or tap one</p>
+        <button type="button" class="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Or blow into your mic</span></button>
+        <i class="shine" aria-hidden="true"></i>
+      </div>
+      <div class="face rear" aria-hidden="true">
+        <p class="wk">Wish made</p>
+        <p class="wish" id="wish"></p>
+        <p class="hint">Now drag the photo lines, or tap one to open it</p>
+        <button type="button" class="again">Light the candles again</button>
+        <i class="shine" aria-hidden="true"></i>
+      </div>
+    </div>
+  </section>
+  <button type="button" class="snd" aria-pressed="false" aria-label="Play music"></button>
+  <nav class="keys vh" aria-label="Days"></nav>
+  <p class="note-s">Sample photos and words</p>
+</main>
+
+<script>
+{
+/* =========================================================
+   GREETING: everything personal lives here.
+   - photo: '' shows an illustrated placeholder. Use a path
+     like 'photos/day1-1.jpg' for a real picture (about
+     1200px wide JPEG or WebP keeps phones smooth).
+   - thumb (optional): a smaller copy (about 400px) used on
+     the drifting wall. Falls back to photo.
+   - The first photo of each day is that day's wall tile.
+   - Remove the "Sample photos and words" line in the HTML
+     once the real content is in.
+   ========================================================= */
+const GREETING = {
+  name: 'Meera',
+  message: 'Every year with you is my favourite year. These are a few of the days I keep going back to. Tap one, and I’ll tell you why.',
+  finale: 'And that’s us, so far. Happy birthday, my favourite person.',
+  /* shown on the back of the card once all the candles are out */
+  wish: 'Whatever you wished for, I hope this year brings it to you. And if it needs a hand, I’m right here.',
+  days: [
+    { date: '14 Feb 2019', title: 'The first hello', style: 'polaroid', items: [
+      { photo: '', caption: 'You, pretending not to notice me.' },
+      { note: 'I rehearsed what I’d say for a week. I forgot all of it the second you laughed.' },
+      { photo: '', caption: 'The café that doesn’t exist anymore.' },
+      { photo: '', caption: 'Two coffees, both cold. We talked too long.' },
+      { note: 'Best decision I ever made was staying for one more cup.' },
+      { photo: '', caption: 'Walking you home the long way.' } ] },
+    { date: '2 Jun 2019', title: 'Rain on the long drive up to the hills', style: 'film', items: [
+      { photo: '', caption: 'Windows down, even when it poured.' },
+      { photo: '', caption: 'The chai stall at the third hairpin bend.' },
+      { note: 'You sang every song wrong and I’ve never heard anything better.' },
+      { photo: '', caption: 'Fog so thick we lost the car.' } ] },
+    { date: '31 Dec 2020', title: 'Fireworks from the rooftop', style: 'night', items: [
+      { photo: '', caption: 'Our tiny rooftop, our whole world that year.' },
+      { note: 'A whole year apart from everyone, and somehow it was still the best one.' },
+      { photo: '', caption: 'Midnight. You counted down too early.' },
+      { photo: '', caption: 'Sparklers, burnt fingers, zero regrets.' } ] },
+    { date: '9 Apr 2021', title: 'Your first half marathon', style: 'medal', items: [
+      { photo: '', caption: 'Kilometre 18. Still smiling, somehow.' },
+      { note: 'I held the sign. You did the hard part. I’ve never been prouder of anyone.' },
+      { photo: '', caption: 'The medal you still won’t take off the shelf.' } ] },
+    { date: '18 Aug 2022', title: 'Goa, finally', style: 'postcard', items: [
+      { photo: '', caption: 'The beach at 6am, just us and the dogs.' },
+      { photo: '', caption: 'You found the best prawn curry on the coast.' },
+      { note: 'Promise me we go back every year, even when we’re old and slow.' },
+      { photo: '', caption: 'Sunset, again. I could watch it forever with you.' },
+      { photo: '', caption: 'Sand in everything for a month. Worth it.' } ] },
+    { date: '25 Nov 2023', title: 'The tiny apartment', style: 'home', items: [
+      { photo: '', caption: 'Boxes everywhere. Dinner on the floor.' },
+      { note: 'Home stopped being a place the day you put your plant on the windowsill.' },
+      { photo: '', caption: 'The wall we painted three times.' } ] },
+    { date: '3 Mar 2024', title: 'Sunday pancakes', style: 'scrap', items: [
+      { photo: '', caption: 'Flipping champion, self-declared.' },
+      { photo: '', caption: 'Too much syrup. Exactly enough.' },
+      { note: 'Ordinary Sundays with you are my favourite kind of extraordinary.' } ] },
+    { date: '20 Sep 2025', title: 'Just because', style: 'bleed', items: [
+      { photo: '', caption: 'No reason. You just looked happy.' },
+      { note: 'Happy birthday. Here’s to a hundred more days worth remembering.' },
+      { photo: '', caption: 'Here’s to us.' } ] }
+  ]
+};
+/* Gallery styles. Give a day style: 'polaroid' | 'film' | 'night' | 'medal'
+   | 'postcard' | 'home' | 'scrap' | 'bleed'. Days without one cycle through
+   this list in order. */
+const STYLES = ['polaroid', 'film', 'night', 'medal', 'postcard', 'home', 'scrap', 'bleed'];
+const HAND = ['polaroid', 'postcard', 'scrap'], LIGHT = ['home', 'scrap'];
+const styleOf = d => STYLES.includes(GREETING.days[d].style) ? GREETING.days[d].style : STYLES[d % STYLES.length];
+/* Motion values decided in the prototype round */
+const MOTION = { drift: 22, open: 1150, close: 560, iris: 'cubic-bezier(.45,.05,.2,1)' };
+/* ========================================================= */
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+const EASE = 'cubic-bezier(.32,.72,0,1)', OUT = 'cubic-bezier(.23,1,.32,1)';
+const N = GREETING.days.length;
+const W = () => innerWidth, H = () => innerHeight;
+const mod = (a, b) => ((a % b) + b) % b;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isPhoto = it => 'photo' in it;
+const ARROW_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 4.8 2.6 7.6 8 10-5.4 2.4-7.4 5.2-8 10-.6-4.8-2.6-7.6-8-10 5.4-2.4 7.4-5.2 8-10z"/></svg>';
+
+/* ---- placeholder photos: small illustrated scenes, one palette per day ---- */
+function rng(seed) { let a = seed * 2654435761 >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const PALS = [
+  ['#ffb199', '#ff6f91', '#6e2350', '#ffe9a8'], ['#a9dcf7', '#5f8fdc', '#22387a', '#fff7d6'],
+  ['#2b2d63', '#7a4f9e', '#150f30', '#ffe1a0'], ['#ffd56e', '#ff8a5b', '#7d3326', '#fff3c4'],
+  ['#9fe0e6', '#3fa5c4', '#164c63', '#fffbe3'], ['#ffc8d6', '#f08aac', '#5f2442', '#fff1f5'],
+  ['#ffe2b8', '#f3a35f', '#57372a', '#fffaf0'], ['#f9b5c9', '#c86fb0', '#3d1d4f', '#ffe7f0']
+];
+const PH = {};
+function ph(seed) {
+  if (PH[seed]) return PH[seed];
+  const r = rng(seed + 11), p = PALS[Math.floor(seed / 16) % PALS.length], R = (a, b) => a + r() * (b - a);
+  const sx = R(70, 330), sy = R(100, 240), sr = R(30, 60);
+  let bok = '';
+  for (let i = 0; i < 9; i++) bok += `<circle cx='${R(0, 400) | 0}' cy='${R(0, 320) | 0}' r='${R(5, 32) | 0}' fill='#fff' opacity='${R(.06, .28).toFixed(2)}'/>`;
+  const hill = (y, a, op) => { const k = () => R(-a, a); return `<path d='M0 ${y + k()} C 120 ${y + k() - a} 260 ${y + k() + a} 400 ${y + k()} L400 500 L0 500Z' fill='${p[2]}' opacity='${op}'/>`; };
+  const g = seed % 3 === 0 ? `<g fill='${p[2]}'><circle cx='186' cy='392' r='10'/><rect x='176' y='402' width='20' height='40' rx='9'/><circle cx='214' cy='386' r='11'/><rect x='203' y='397' width='22' height='46' rx='10'/></g>` : '';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop stop-color='${p[0]}'/><stop offset='1' stop-color='${p[1]}'/></linearGradient></defs><rect width='400' height='500' fill='url(#g)'/><circle cx='${sx | 0}' cy='${sy | 0}' r='${sr * 2 | 0}' fill='${p[3]}' opacity='.22'/><circle cx='${sx | 0}' cy='${sy | 0}' r='${sr | 0}' fill='${p[3]}'/>${bok}${hill(R(300, 330), 28, .35)}${hill(R(360, 385), 22, .62)}${g}${hill(R(430, 445), 14, 1)}</svg>`;
+  return PH[seed] = 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const src = (d, k) => GREETING.days[d].items[k].photo || ph(d * 16 + k);
+const coverK = d => GREETING.days[d].items.findIndex(isPhoto);
+const tileSrc = d => { const it = GREETING.days[d].items[coverK(d)]; return it.thumb || src(d, coverK(d)); };
+
+/* ---- fill the fixed text ---- */
+const home = document.querySelector('.home'), wall = document.querySelector('.wall'), par = document.querySelector('.par');
+document.getElementById('nm').textContent = GREETING.name;
+document.getElementById('wish').textContent = GREETING.wish;
+/* one sentence per line, like lines in a card; a line break typed in the message also starts a new line */
+document.getElementById('msg').innerHTML = GREETING.message.split(/\n|(?<=[.!?…])\s+/).filter(Boolean).map(l => `<span class="ml">${esc(l.trim())}</span>`).join('');
+document.title = `Happy birthday, ${GREETING.name}`;
+document.querySelector('.keys').innerHTML = GREETING.days.map((d, i) => `<button type="button" data-day="${i}">${esc(d.date)}, ${esc(d.title)}</button>`).join('');
+setTimeout(() => home.classList.remove('boot'), 2200);
+
+/* ---- confetti ---- */
+function burst(x, y, colors, n = 40) {
+  if (RM.matches) return;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'cf';
+    p.style.background = colors[i % colors.length];
+    if (i % 3 === 0) { p.style.borderRadius = '50%'; p.style.height = '8px'; }
+    document.body.append(p);
+    const a = Math.random() * Math.PI * 2, v = 90 + Math.random() * 220, dx = Math.cos(a) * v, dy = Math.sin(a) * v - 140, rot = (Math.random() - .5) * 720;
+    p.animate([
+      { transform: `translate(${x}px,${y}px) rotate(0)`, opacity: 1 },
+      { transform: `translate(${x + dx}px,${y + dy}px) rotate(${rot}deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${x + dx * 1.25}px,${y + dy + 300}px) rotate(${rot * 2}deg)`, opacity: 0 }
+    ], { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+}
+
+/* =========================================================
+   The wall: columns drift along a -18deg axis. Drag scrubs it
+   1:1 and a fling coasts with the release velocity.
+   ========================================================= */
+const A = -18 * Math.PI / 180, AX = -Math.sin(A), AY = Math.cos(A);
+const drag = { col: null, on: false, moved: false };
+let cols = [], setH = 1, paused = false, last = performance.now();
+let px = 0, py = 0, tx = 0, ty = 0;
+
+function build() {
+  const S = Math.ceil(Math.hypot(W(), H()) * 1.1), cw = W() < 640 ? 132 : 188, gap = 14;
+  setH = (cw * 1.25 + gap) * N;
+  const nCols = Math.ceil(S / (cw + gap)) + 1, copies = Math.ceil((S + setH) / setH) + 1;
+  wall.style.width = wall.style.height = S + 'px';
+  wall.style.setProperty('--cw', cw + 'px');
+  let h = '';
+  for (let c = 0; c < nCols; c++) {
+    let cards = '';
+    for (let k = 0; k < N * copies; k++) { const d = (k + c * 3) % N; cards += `<button type="button" class="tile" tabindex="-1" data-day="${d}"><img src="${tileSrc(d)}" alt="" draggable="false" decoding="async"></button>`; }
+    h += `<div class="col"><div class="strip">${cards}</div></div>`;
+  }
+  wall.innerHTML = h;
+  const prev = cols;
+  cols = [...wall.querySelectorAll('.strip')].map((el, i) => ({ el, dir: i % 2 ? 1 : -1, phase: (i * .37 % 1) * setH, off: prev[i]?.off ?? 0, v: 0, hold: false }));
+}
+build();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+
+{
+  let id = null, sx, sy, lx, ly, lt;
+  home.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('.plq,.keys,.snd')) return;
+    // grab only the line of photos under the finger (or the nearest one if it lands in a gap)
+    const colEl = e.target.closest('.col') || [-12, 12].map(dx => document.elementFromPoint(e.clientX + dx, e.clientY)?.closest('.col')).find(Boolean);
+    const c = colEl && cols.find(k => k.el.parentElement === colEl); if (!c) return;
+    id = e.pointerId; sx = lx = e.clientX; sy = ly = e.clientY; lt = e.timeStamp; drag.moved = false; drag.col = c; c.hold = true; c.v = 0;
+  });
+  home.addEventListener('pointermove', e => {
+    if (FINE.matches) { tx = (e.clientX / W() - .5) * -18; ty = (e.clientY / H() - .5) * -18; }
+    if (e.pointerId !== id) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+      drag.on = drag.moved = true; home.setPointerCapture(id); home.classList.add('grabbing');
+    }
+    const d = (e.clientX - lx) * AX + (e.clientY - ly) * AY, dt = Math.max(8, e.timeStamp - lt);
+    const c = drag.col; c.off += d; c.v = c.v * .3 + (d / dt * 1000) * .7;
+    lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+  });
+  const up = e => { if (e.pointerId !== id) return; id = null; const c = drag.col; c.hold = false; if (drag.on) { drag.on = false; home.classList.remove('grabbing'); if (RM.matches) c.v = 0; } };
+  home.addEventListener('pointerup', up); home.addEventListener('pointercancel', up);
+  home.addEventListener('click', e => { if (drag.moved) { e.stopPropagation(); e.preventDefault(); drag.moved = false; } }, true);
+  home.addEventListener('pointerleave', () => { tx = ty = 0; });
+}
+
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (!paused) {
+    for (const c of cols) {
+      if (!c.hold) c.off += c.dir * (RM.matches ? 0 : MOTION.drift) * dt;
+      if (!(drag.on && drag.col === c)) { c.off += c.v * dt; c.v *= Math.exp(-dt * 3.2); }
+      c.el.style.transform = `translate3d(0,${mod(c.off + c.phase, setH) - setH}px,0)`;
+    }
+    if (!RM.matches && FINE.matches) {
+      px += (tx - px) * Math.min(1, dt * 4); py += (ty - py) * Math.min(1, dt * 4);
+      par.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
+    }
+    cardFrame(t, dt);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---- sound: a tiny music-box tune and soft effects, all synthesized ---- */
+const sndBtn = document.querySelector('.snd');
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+const SND = (() => {
+  let ctx = null, master = null, on = false, started = false, timer = null, live = [];
+  // Happy Birthday, an octave up so it rings like a music box: [midi note, beats]
+  const MEL = [[79,.75],[79,.25],[81,1],[79,1],[84,1],[83,2],[79,.75],[79,.25],[81,1],[79,1],[86,1],[84,2],
+    [79,.75],[79,.25],[91,1],[88,1],[84,1],[83,1],[81,2],[89,.75],[89,.25],[88,1],[84,1],[86,1],[84,2.5]];
+  const get = () => {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); }
+    // iOS: play even when the ring/silent switch is on, like a video would
+    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const tone = (f, t, len, vol = 1, keep = true) => {
+    const end = t + Math.max(.8, len * 1.7);
+    for (const [m, g] of [[1, .5], [2, .16], [3.01, .05]]) {
+      const o = ctx.createOscillator(), v = ctx.createGain();
+      o.frequency.value = f * m;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * vol, t + .006); v.gain.exponentialRampToValueAtTime(.0001, end);
+      o.connect(v).connect(master); o.start(t); o.stop(end + .05);
+      if (keep) { live.push(o); o.onended = () => { live = live.filter(x => x !== o); }; }
+    }
+  };
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  const loop = () => {
+    const beat = .42; let t = ctx.currentTime + .15;
+    for (const [m, b] of MEL) { tone(hz(m), t, b * beat, .55); t += b * beat; }
+    timer = setTimeout(loop, (t - ctx.currentTime + 3.5) * 1000);
+  };
+  const noise = (dur, f, q, vol) => {
+    const n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const bp = ctx.createBiquadFilter(), v = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; v.gain.value = vol;
+    n.buffer = b; n.connect(bp).connect(v).connect(master); n.start();
+  };
+  const set = v => {
+    if (!get()) return;
+    on = v;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(v ? .22 : 0, ctx.currentTime, .12);
+    if (v && !timer) loop();
+    if (!v) { clearTimeout(timer); timer = null; live.forEach(o => { try { o.stop(); } catch (e) {} }); live = []; }
+    sndBtn.innerHTML = v ? ICON_ON : ICON_OFF;
+    sndBtn.setAttribute('aria-pressed', String(v));
+    sndBtn.setAttribute('aria-label', v ? 'Mute music' : 'Play music');
+  };
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  return {
+    get, isOn: () => on,
+    start() { if (!started) { started = true; set(true); } },
+    toggle() { started = true; set(!on); },
+    puff() { if (on) noise(.28, 900, .7, .9); },
+    pop() { if (on) { noise(.12, 2400, .9, 1.4); } },
+    chime() { if (on) { const t = ctx.currentTime + .05; [84, 88, 91, 96].forEach((m, i) => tone(hz(m), t + i * .09, .4, .5, false)); } }
+  };
+})();
+sndBtn.innerHTML = ICON_OFF;
+sndBtn.addEventListener('click', () => { SND.toggle(); askTilt(); });
+
+/* ---- candles, the wish on the back of the card ---- */
+/* where the page is embedded without mic or motion access (like the preview), those features step aside quietly */
+const allowed = f => ![document.featurePolicy, document.permissionsPolicy].some(p => p && !p.allowsFeature(f));
+const hint = document.querySelector('.front .hint'), cds = [...document.querySelectorAll('.cd')];
+const cake = document.querySelector('.cake'), plq = document.querySelector('.plq');
+const front = plq.querySelector('.front'), back = plq.querySelector('.rear'), again = plq.querySelector('.again');
+const micBtn = document.querySelector('.mic'), micLabel = micBtn.querySelector('span');
+const HINT0 = hint.textContent, MIC0 = micLabel.textContent;
+if (!allowed('microphone')) micBtn.hidden = true;
+back.inert = true;
+function setCandle(c, out) {
+  c.classList.toggle('out', out);
+  c.setAttribute('aria-label', (out ? 'Light' : 'Blow out') + ' candle ' + (cds.indexOf(c) + 1));
+}
+function toggleCandle(c) {
+  SND.start(); askTilt();
+  const out = !c.classList.contains('out');
+  setCandle(c, out);
+  if (out) SND.puff();
+  if (cds.every(x => x.classList.contains('out'))) wish();
+}
+cake.addEventListener('click', e => { const c = e.target.closest('.cd'); if (c) toggleCandle(c); });
+function flipTo(toBack) {
+  const hadFocus = plq.contains(document.activeElement);
+  plq.classList.toggle('flipped', toBack);
+  front.inert = toBack; back.inert = !toBack;
+  front.toggleAttribute('aria-hidden', toBack); back.toggleAttribute('aria-hidden', !toBack);
+  if (hadFocus) (toBack ? again : cds[0]).focus({ preventScroll: true });
+}
+function wish() {
+  stopMic();
+  const b = cake.getBoundingClientRect();
+  burst(b.left + b.width / 2, b.top + 14, ['#ffd27a', '#ff9eb8', '#fff0ea', '#ffb36b']);
+  SND.chime();
+  home.classList.add('wished');
+  setTimeout(() => flipTo(true), RM.matches ? 300 : 600);
+}
+again.addEventListener('click', () => {
+  flipTo(false); home.classList.remove('wished');
+  cds.forEach((c, i) => setTimeout(() => setCandle(c, false), (RM.matches ? 0 : 650) + i * 140));
+  hint.textContent = 'Make another wish';
+});
+
+/* blow into the mic: a sustained low rumble puts the candles out one by one */
+let mic = null, blow = 0, lean = 0;
+async function startMic() {
+  SND.start(); askTilt();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('no mic');
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ctx = SND.get(), an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .3;
+    ctx.createMediaStreamSource(stream).connect(an);
+    mic = { stream, an, buf: new Uint8Array(an.frequencyBinCount), held: 0 };
+    micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Blow!';
+    hint.textContent = 'Blow gently towards your screen';
+  } catch (e) {
+    hint.textContent = 'The mic isn’t available here, so tap the candles instead';
+    micBtn.hidden = true;
+  }
+}
+function stopMic() {
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop()); mic = null; blow = 0;
+  cake.classList.remove('blowing');
+  micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = MIC0;
+}
+micBtn.addEventListener('click', () => mic ? (stopMic(), hint.textContent = HINT0) : startMic());
+
+/* ---- tilt: mouse on desktop, the phone's motion on touch ---- */
+let tiltAsked = false, ori = null, rx = 0, ry = 0, b0 = null;
+function askTilt() {
+  if (tiltAsked || FINE.matches || RM.matches || !allowed('accelerometer') || !allowed('gyroscope')) return; tiltAsked = true;
+  const DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function') DOE.requestPermission().then(r => r === 'granted' && listenTilt()).catch(() => {});
+  else listenTilt();
+}
+const listenTilt = () => addEventListener('deviceorientation', e => {
+  if (e.beta == null) return;
+  if (b0 == null) b0 = e.beta;
+  ori = { x: Math.max(-8, Math.min(8, -(e.beta - b0) * .35)), y: Math.max(-8, Math.min(8, e.gamma * .35)) };
+});
+
+/* runs every frame from the wall's loop */
+let lastLean = '', lastTilt = '';
+const flames = [...document.querySelectorAll('.fw')], shines = [...document.querySelectorAll('.shine')];
+function cardFrame(t, dt) {
+  // mic level: energy below ~2.5kHz is mostly breath
+  let target = 0;
+  if (mic) {
+    mic.an.getByteFrequencyData(mic.buf);
+    let sum = 0; for (let i = 1; i < 28; i++) sum += mic.buf[i];
+    const lv = sum / 27 / 255;
+    blow += (lv - blow) * Math.min(1, dt * 12);
+    const hard = blow > .42;
+    cake.classList.toggle('blowing', blow > .25);
+    if (hard) mic.held += dt; else mic.held = Math.max(0, mic.held - dt * 2);
+    if (mic.held > .32) { mic.held = 0; const lit = cds.filter(c => !c.classList.contains('out')); if (lit.length) toggleCandle(lit[Math.floor(Math.random() * lit.length)]); }
+    target = Math.sin(t / 45) * blow * 34;
+  }
+  // flames lean away from a dragged line of photos
+  if (drag.on && drag.col) target += Math.max(-30, Math.min(30, -drag.col.v * .035));
+  lean += (target - lean) * Math.min(1, dt * 7);
+  const L = lean.toFixed(1);
+  if (L !== lastLean) { for (const f of flames) f.style.rotate = L + 'deg'; lastLean = L; }
+  if (RM.matches) return;
+  const tgt = FINE.matches ? { x: -ty * .5, y: -tx * .5 } : (ori || { x: 0, y: 0 });
+  rx += (tgt.x - rx) * Math.min(1, dt * 5); ry += (tgt.y - ry) * Math.min(1, dt * 5);
+  const T = rx.toFixed(2) + ',' + ry.toFixed(2);
+  if (T !== lastTilt) {
+    lastTilt = T;
+    plq.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(-3deg)`;
+    const sh = `translate3d(${(ry * 4.7).toFixed(2)}%,0,0)`; for (const s of shines) s.style.transform = sh;
+  }
+}
+
+/* ---- balloons drift up behind the card; tap one to pop it ---- */
+const sky = document.querySelector('.sky'), BCOL = ['#ff9eb8', '#ffd27a', '#9fd8ff', '#c9a7ff', '#ff8f8f', '#8fe3c0'];
+let floating = 0;
+function balloon() {
+  if (paused || RM.matches || document.hidden || floating >= 4) return;
+  const col = BCOL[Math.floor(Math.random() * BCOL.length)], s = .75 + Math.random() * .45;
+  const w = 46 * s, h = 100 * s, x0 = 8 + Math.random() * (W() - w - 16), sway = (Math.random() * 2 - 1) * 46, dur = 9500 + Math.random() * 4500;
+  const el = document.createElement('div'); el.className = 'bal';
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  el.innerHTML = `<svg viewBox="0 0 46 100" aria-hidden="true"><path d="M23 55q-5 11 1 22t-1 23" fill="none" stroke="rgba(255,240,234,.5)" stroke-width="1.2"/><path d="M19.5 51.5h7l-3.5 5z" fill="${col}"/><ellipse cx="23" cy="27" rx="20" ry="25" fill="${col}"/><ellipse cx="15" cy="17" rx="4.5" ry="8" fill="#fff" opacity=".38" transform="rotate(-22 15 17)"/></svg>`;
+  sky.append(el); floating++;
+  const fly = el.animate([
+    { transform: `translate(${x0}px,${H() + 10}px) rotate(-4deg)` },
+    { transform: `translate(${x0 + sway}px,${H() * .45}px) rotate(5deg)`, offset: .5 },
+    { transform: `translate(${x0 - sway * .4}px,${-h - 20}px) rotate(-3deg)` }
+  ], { duration: dur, easing: 'linear' });
+  fly.onfinish = () => { el.remove(); floating--; };
+  el.addEventListener('pointerdown', e => {
+    e.stopPropagation(); if (el.dataset.popped) return; el.dataset.popped = '1';
+    fly.pause(); SND.pop();
+    const r = el.getBoundingClientRect(), m = getComputedStyle(el).transform;
+    burst(r.left + r.width / 2, r.top + r.height * .27, [col, '#fff0ea', col], 14);
+    el.animate([{ transform: m, opacity: 1 }, { transform: m + ' scale(1.35)', opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' })
+      .onfinish = () => { fly.cancel(); el.remove(); floating--; };
+  });
+}
+setTimeout(() => { balloon(); setInterval(balloon, 3400); }, 2600);
+
+/* =========================================================
+   The story: a circle of light spreads from the tapped photo.
+   Swipe or tap the sides to move, swipe down or Back to close.
+   ========================================================= */
+let layer = null, day = 0, ox = 0, oy = 0, idx = 0, prevFocus = null;
+
+function slides(d) {
+  const D = GREETING.days[d], total = D.items.length + 1, lastDay = d === N - 1;
+  return D.items.map((it, k) => isPhoto(it)
+    ? `<div class="sl" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${total}"><figure class="fr"><div class="pic"><img src="${src(d, k)}" alt="" draggable="false" ${k > 1 ? 'loading="lazy"' : ''} decoding="async"></div><figcaption class="cap">${esc(it.caption)}</figcaption></figure></div>`
+    : `<div class="sl note" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${total}">${SPARK}<p class="nt">${esc(it.note)}</p></div>`
+  ).join('') + `<div class="sl note" role="group" aria-roledescription="slide" aria-label="${total} of ${total}"><div class="end">${SPARK}<p class="nt">${esc(lastDay ? GREETING.finale : 'Next up: ' + GREETING.days[(d + 1) % N].title)}</p><div class="cta">${lastDay ? '<button type="button" class="btn" data-go="0">Start again</button><button type="button" class="btn ghost" data-close>Back to the candles</button>' : `<button type="button" class="btn" data-go="${d + 1}">Next day</button>`}</div></div></div>`;
+}
+const track = () => layer.querySelector('.track');
+function fill(d) {
+  const D = GREETING.days[d], st = styleOf(d);
+  layer.className = `ds t-${st}${HAND.includes(st) ? ' hand' : ''}${LIGHT.includes(st) ? ' light' : ''}`;
+  layer.querySelector('.prog').innerHTML = (D.items.map(() => '<i><b></b></i>').join('')) + '<i><b></b></i>';
+  layer.querySelector('.date').textContent = D.date;
+  layer.querySelector('.dh').textContent = D.title;
+  layer.setAttribute('aria-label', D.title);
+  track().innerHTML = slides(d);
+  track().scrollLeft = 0; idx = -1; onScroll();
+}
+function onScroll() {
+  const tr = track(), w = tr.clientWidth || 1, p = tr.scrollLeft / w;
+  layer.querySelectorAll('.prog b').forEach((b, j) => { b.style.transform = `scaleX(${Math.max(0, Math.min(1, p - j + 1))})`; });
+  const i = Math.round(p);
+  if (i === idx) return; idx = i;
+  const s = tr.children[i]; if (s && s.classList.contains('note')) s.classList.add('seen');
+  layer.querySelector('.prev').disabled = i <= 0;
+  layer.querySelector('.next').disabled = i >= tr.children.length - 1;
+}
+function go(dir) {
+  const tr = track(), to = Math.max(0, Math.min(tr.children.length - 1, idx + dir));
+  tr.scrollTo({ left: to * tr.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
+}
+function tileFor(d) {
+  let best = null, bd = 1e9;
+  wall.querySelectorAll(`.tile[data-day="${d}"]`).forEach(t => {
+    const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (cx < 0 || cx > W() || cy < 0 || cy > H()) return;
+    const dd = Math.hypot(cx - W() / 2, cy - H() / 2);
+    if (dd < bd) { bd = dd; best = [cx, cy]; }
+  });
+  return best;
+}
+const radius = (x, y) => Math.hypot(Math.max(x, W() - x), Math.max(y, H() - y));
+
+function open(d, x, y) {
+  if (layer) return;
+  day = d; ox = x; oy = y; paused = true; prevFocus = document.activeElement;
+  layer = document.createElement('div'); layer.className = 'ds';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true');
+  layer.innerHTML = `<div class="top"><div class="prog" aria-hidden="true"></div><div class="row"><button type="button" class="back" data-close aria-label="Back to all days">${ARROW_L}Back</button><div><p class="date"></p><h2 class="dh"></h2></div></div></div>
+    <div class="track" tabindex="0" aria-label="Photos and notes" aria-roledescription="carousel"></div>
+    <button type="button" class="nav prev" aria-label="Previous">${ARROW_L}</button><button type="button" class="nav next" aria-label="Next">${ARROW_R}</button>`;
+  document.body.append(layer);
+  fill(d);
+  track().addEventListener('scroll', onScroll, { passive: true });
+  wireDismiss(layer);
+  home.inert = true;
+  requestAnimationFrame(() => layer.querySelector('.back').focus({ preventScroll: true }));
+  if (RM.matches) { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+  const D = MOTION.open, R = radius(x, y);
+  // Lead: the iris. Together: the ring of light riding its edge, the story settling inside it. Then the top bar.
+  layer.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris });
+  const ring = document.createElement('div'); ring.className = 'ring';
+  Object.assign(ring.style, { width: R * 2.2 + 'px', height: R * 2.2 + 'px', left: x - R * 1.1 + 'px', top: y - R * 1.1 + 'px' });
+  document.body.append(ring);
+  ring.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: .9, offset: .7 }, { transform: 'scale(1.06)', opacity: 0 }], { duration: D * 1.1, easing: MOTION.iris }).onfinish = () => ring.remove();
+  track().animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: D * 1.1, easing: OUT });
+  layer.querySelector('.top').animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: D * .6, delay: D * .45, easing: OUT, fill: 'backwards' });
+}
+
+function finish() {
+  layer.remove(); layer = null; paused = false; home.inert = false;
+  last = performance.now();
+  (prevFocus && prevFocus.isConnected && !prevFocus.closest('.wall') ? prevFocus : null)?.focus({ preventScroll: true });
+}
+function close() {
+  if (!layer || layer.dataset.closing) return;
+  layer.dataset.closing = '1';
+  const L = layer;
+  const t = tileFor(day); if (t) [ox, oy] = t;
+  if (RM.matches) { L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished.then(finish); return; }
+  const R = radius(ox, oy);
+  L.animate([{ clipPath: `circle(${R}px at ${ox}px ${oy}px)` }, { clipPath: `circle(0px at ${ox}px ${oy}px)` }], { duration: MOTION.close, easing: EASE, fill: 'forwards' }).finished.then(finish);
+}
+function switchDay(d) {
+  day = d;
+  const tr = track();
+  tr.getAnimations().forEach(a => a.cancel());
+  tr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {
+    fill(d); tr.getAnimations().forEach(a => a.cancel());
+    tr.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: RM.matches ? 160 : 420, easing: OUT });
+    layer.querySelector('.back').focus({ preventScroll: true });
+  });
+}
+
+/* swipe down to close: tracks 1:1, closes on distance or a quick flick */
+function wireDismiss(L) {
+  let s = null;
+  L.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.target.closest('button')) return; s = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, d: 0, v: 0, t: e.timeStamp, ly: e.clientY }; });
+  L.addEventListener('pointermove', e => {
+    if (!s || e.pointerId !== s.id) return;
+    if (!s.on) {
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (Math.hypot(dx, dy) < 10) return;
+      if (dy < 0 || Math.abs(dy) < Math.abs(dx) * 1.2) { s = null; return; }
+      s.on = true; s.y0 = e.clientY; L.setPointerCapture(s.id); L.classList.add('drag');
+      L.getAnimations().forEach(a => a.cancel());
+    }
+    s.d = Math.max(0, e.clientY - s.y0);
+    const dt = Math.max(8, e.timeStamp - s.t); s.v = s.v * .3 + ((e.clientY - s.ly) / dt * 1000) * .7; s.t = e.timeStamp; s.ly = e.clientY;
+    const p = Math.min(1, s.d / H());
+    L.style.transform = `translate3d(0,${s.d}px,0) scale(${1 - p * .12})`;
+  });
+  const up = e => {
+    if (!s || e.pointerId !== s.id) return;
+    const st = s; s = null;
+    if (!st.on) return;
+    const from = L.style.transform;
+    if (st.d > H() * .22 || st.v > 500) {
+      L.dataset.closing = '1';
+      const rest = Math.max(160, Math.min(320, (H() - st.d) / Math.max(st.v, 900) * 1000));
+      L.animate([{ transform: from, opacity: 1 }, { transform: `translate3d(0,${H()}px,0) scale(.86)`, opacity: 0 }], { duration: rest, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }).finished.then(finish);
+    } else {
+      L.style.transform = '';
+      L.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: EASE }).finished.then(() => L.classList.remove('drag'));
+    }
+  };
+  L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
+}
+
+/* ---- events ---- */
+wall.addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  const r = t.getBoundingClientRect(); open(+t.dataset.day, r.left + r.width / 2, r.top + r.height / 2);
+});
+document.querySelector('.keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.day, W() / 2, H() / 2); });
+document.addEventListener('click', e => {
+  if (!layer || layer.dataset.closing) return;
+  if (e.target.closest('[data-close]')) return close();
+  const g = e.target.closest('[data-go]'); if (g) return switchDay(+g.dataset.go);
+  if (e.target.closest('.prev')) return go(-1);
+  if (e.target.closest('.next')) return go(1);
+  if (e.target.closest('.track') && !e.target.closest('button') && !getSelection().toString()) go(e.clientX < W() * .33 ? -1 : 1);
+});
+document.addEventListener('keydown', e => {
+  if (!layer || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') { e.preventDefault(); close(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  else if (e.key === 'Tab') {
+    const f = [...layer.querySelectorAll('button:not([disabled]),[tabindex="0"]')].filter(n => n.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+}
+</script>
+</body>
+</html>
