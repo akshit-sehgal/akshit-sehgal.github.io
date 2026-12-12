@@ -766,7 +766,8 @@ function open(d, x, y) {
   home.inert = true;
   requestAnimationFrame(() => layer.querySelector('.back').focus({ preventScroll: true }));
   if (RM.matches) { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }).finished.then(() => { if (layer && !layer.dataset.closing) home.style.visibility = 'hidden'; }, () => {}); return; }
-  const D = MOTION.open, R = radius(x, y);
+  // overshoot the farthest corner: the iris's slow tail otherwise leaves a sliver of the wall in that corner for its last moments
+  const D = MOTION.open, R = radius(x, y) * 1.15;
   // Lead: the iris. Together: the ring of light riding its edge, the story settling inside it. Then the top bar.
   layer.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris })
     .finished.then(() => { if (layer && !layer.dataset.closing) home.style.visibility = 'hidden'; }, () => {});
