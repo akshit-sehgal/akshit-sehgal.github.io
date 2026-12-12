@@ -497,7 +497,8 @@ const SND = (() => {
   const get = () => {
     if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); }
     // iOS: play even when the ring/silent switch is on, like a video would
-    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
+    // ('play-and-record' while the mic listens: a 'playback' session gives the mic only silence)
+    if (navigator.audioSession) try { navigator.audioSession.type = mic ? 'play-and-record' : 'playback'; } catch (e) {}
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   };
@@ -596,10 +597,13 @@ async function startMic() {
   SND.start(); askTilt();
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('no mic');
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const ctx = SND.get(), an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .3;
+    if (navigator.audioSession) try { navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    // echo cancellation keeps the music box out of the mic; noise suppression and auto gain stay off, they flatten a breath
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    const ctx = SND.get(), an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
     ctx.createMediaStreamSource(stream).connect(an);
-    mic = { stream, an, buf: new Uint8Array(an.frequencyBinCount), held: 0 };
+    if (ctx.state !== 'running') ctx.resume();
+    mic = { stream, an, buf: new Float32Array(an.fftSize), held: 0, floor: null, t0: performance.now() };
     micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Blow!';
     hint.textContent = 'Blow gently towards your screen';
   } catch (e) {
@@ -610,6 +614,7 @@ async function startMic() {
 function stopMic() {
   if (!mic) return;
   mic.stream.getTracks().forEach(t => t.stop()); mic = null; blow = 0;
+  if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
   cake.classList.remove('blowing');
   micBtn.setAttribute('aria-pressed', 'false'); micLabel.textContent = MIC0;
 }
@@ -633,17 +638,26 @@ const listenTilt = () => addEventListener('deviceorientation', e => {
 let lastLean = '', lastTilt = '';
 const flames = [...document.querySelectorAll('.fw')], shines = [...document.querySelectorAll('.shine')];
 function cardFrame(t, dt) {
-  // mic level: energy below ~2.5kHz is mostly breath
+  // mic level: a breath on the mic is loud, broadband rumble. Measure loudness (RMS, in dB) against the
+  // room's own noise floor, learnt in the first moments and while nobody blows, so quiet and noisy rooms both work
   let target = 0;
   if (mic) {
-    mic.an.getByteFrequencyData(mic.buf);
-    let sum = 0; for (let i = 1; i < 28; i++) sum += mic.buf[i];
-    const lv = sum / 27 / 255;
-    blow += (lv - blow) * Math.min(1, dt * 12);
-    const hard = blow > .42;
-    cake.classList.toggle('blowing', blow > .25);
-    if (hard) mic.held += dt; else mic.held = Math.max(0, mic.held - dt * 2);
-    if (mic.held > .32) { mic.held = 0; const lit = cds.filter(c => !c.classList.contains('out')); if (lit.length) toggleCandle(lit[Math.floor(Math.random() * lit.length)]); }
+    mic.an.getFloatTimeDomainData(mic.buf);
+    let sq = 0; for (let i = 0; i < mic.buf.length; i++) sq += mic.buf[i] * mic.buf[i];
+    const db = 10 * Math.log10(sq / mic.buf.length + 1e-10);           // about -90 silent, 0 clipping
+    if (mic.floor == null) mic.floor = db;
+    // a mic that hands over pure silence (blocked by the phone) gets an honest hint instead of a mystery
+    mic.peak = Math.max(mic.peak ?? -200, db);
+    if (!mic.told && performance.now() - mic.t0 > 2500 && mic.peak < -85) { mic.told = true; hint.textContent = 'I can’t hear the mic, so tap the candles instead'; }
+    const learning = performance.now() - mic.t0 < 600;
+    const over = db - mic.floor;
+    if (learning || over < 6) mic.floor += (db - mic.floor) * Math.min(1, dt * (learning ? 6 : .6));
+    const lv = Math.max(0, Math.min(1, (over - 4) / 22));                  // 0 near the floor, 1 at 26dB above it
+    blow += (lv - blow) * Math.min(1, dt * 14);
+    const hard = !learning && over > 15 && db > -42;                         // well above the room, and loud in absolute terms
+    cake.classList.toggle('blowing', blow > .2);
+    if (hard) mic.held += dt; else mic.held = Math.max(0, mic.held - dt * 1.5);
+    if (mic.held > .22) { mic.held = 0; const lit = cds.filter(c => !c.classList.contains('out')); if (lit.length) toggleCandle(lit[Math.floor(Math.random() * lit.length)]); }
     target = Math.sin(t / 45) * blow * 34;
   }
   // flames lean away from a dragged line of photos
