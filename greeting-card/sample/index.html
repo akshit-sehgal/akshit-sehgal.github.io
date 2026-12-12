@@ -128,11 +128,16 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
 .ds.drag{border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .ring{position:fixed;z-index:21;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,160,0) 58%,rgba(255,190,170,.32) 66%,rgba(255,158,184,.12) 70%,rgba(255,158,184,0) 72%)}
 .top{padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 6px max(4vw,16px,env(safe-area-inset-left));display:grid;gap:12px}
-.prog{position:absolute;z-index:2;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:999px}
-/* dots: the current one stretches into a pill, and the stretch follows the swipe so the pill glides from dot to dot */
-.prog button{position:relative;flex:none;width:8px;height:8px;padding:0;border-radius:4px;background:var(--track)}
-.prog button::before{content:"";position:absolute;inset:-12px -4px}
-.prog button.on{background:var(--accent)}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--track);overflow:hidden}
+.prog b{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+/* scrubber: a short track at the bottom; the thumb glides with the swipe, drag it to scrub, tap to jump */
+.scrub{position:absolute;z-index:2;left:50%;bottom:calc(2px + env(safe-area-inset-bottom));width:min(240px,56vw);height:44px;transform:translateX(-50%);touch-action:none;cursor:pointer;border-radius:22px;outline-offset:-6px}
+.scrub .st{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--track)}
+.scrub .th{position:absolute;left:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.25);transition:height 150ms var(--out),margin-top 150ms var(--out)}
+.scrub.drag .th,.scrub:active .th{height:12px;margin-top:-6px}
+.scrub.drag{cursor:grabbing}
+.track.scrubbing{scroll-snap-type:none}
 .row{display:flex;align-items:center;gap:14px}
 .back{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 18px 0 12px;border-radius:999px;background:var(--chip);font-weight:500;transition:transform 150ms var(--out),background-color 150ms ease}
 .back:active{transform:scale(.97)}
@@ -722,8 +727,10 @@ function fill(d) {
   const D = GREETING.days[d], st = styleOf(d);
   layer.className = `ds t-${st}${HAND.includes(st) ? ' hand' : ''}${LIGHT.includes(st) ? ' light' : ''}`;
   const total = D.items.length + 1;
-  layer.querySelector('.prog').innerHTML = D.items.map((it, k) => `<button type="button" data-k="${k}" aria-label="${isPhoto(it) ? 'Photo' : 'Note'} ${k + 1} of ${total}"></button>`).join('')
-    + `<button type="button" data-k="${D.items.length}" aria-label="${d === N - 1 ? 'The end' : 'Next day'}, ${total} of ${total}"></button>`;
+  layer.querySelector('.prog').innerHTML = (D.items.map(() => '<i><b></b></i>').join('')) + '<i><b></b></i>';
+  const sc = layer.querySelector('.scrub');
+  sc.setAttribute('aria-valuemax', total);
+  sc.querySelector('.th').style.width = `max(28px, ${100 / total}%)`;
   layer.querySelector('.date').textContent = D.date;
   layer.querySelector('.dh').textContent = D.title;
   layer.setAttribute('aria-label', D.title);
@@ -732,14 +739,14 @@ function fill(d) {
 }
 function onScroll() {
   const tr = track(), w = tr.clientWidth || 1, p = tr.scrollLeft / w;
-  layer.querySelectorAll('.prog button').forEach((b, j) => {
-    const t = Math.max(0, 1 - Math.abs(p - j));                       // 1 on this slide, fading to 0 one slide away
-    b.style.width = (8 + 20 * t).toFixed(1) + 'px';
-    b.style.backgroundColor = `color-mix(in oklab, var(--accent) ${Math.round(t * 100)}%, var(--track))`;
-  });
+  layer.querySelectorAll('.prog b').forEach((b, j) => { b.style.transform = `scaleX(${Math.max(0, Math.min(1, p - j + 1))})`; });
+  // the scrubber's thumb rides the same scroll position, moved with transform only
+  const n = tr.children.length, sc = layer.querySelector('.scrub'), th = sc.querySelector('.th');
+  const room = sc.clientWidth - th.offsetWidth;
+  th.style.transform = `translate3d(${(n > 1 ? Math.max(0, Math.min(1, p / (n - 1))) * room : 0).toFixed(1)}px,0,0)`;
   const i = Math.round(p);
   if (i === idx) return; idx = i;
-  layer.querySelectorAll('.prog button').forEach((b, j) => { b.classList.toggle('on', j === i); b.toggleAttribute('aria-current', j === i); });
+  sc.setAttribute('aria-valuenow', i + 1); sc.setAttribute('aria-valuetext', `${i + 1} of ${n}`);
   const s = tr.children[i]; if (s && s.classList.contains('note')) s.classList.add('seen');
   layer.querySelector('.prev').disabled = i <= 0;
   layer.querySelector('.next').disabled = i >= tr.children.length - 1;
@@ -765,13 +772,14 @@ function open(d, x, y) {
   day = d; ox = x; oy = y; paused = true; prevFocus = document.activeElement;
   layer = document.createElement('div'); layer.className = 'ds';
   layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true');
-  layer.innerHTML = `<div class="prog" role="group" aria-label="Photos in this day"></div><div class="top"><div class="row"><button type="button" class="back" data-close aria-label="Back to all days">${ARROW_L}Back</button><div><p class="date"></p><h2 class="dh"></h2></div></div></div>
+  layer.innerHTML = `<div class="top"><div class="prog" aria-hidden="true"></div><div class="row"><button type="button" class="back" data-close aria-label="Back to all days">${ARROW_L}Back</button><div><p class="date"></p><h2 class="dh"></h2></div></div></div>
     <div class="track" tabindex="0" aria-label="Photos and notes" aria-roledescription="carousel"></div>
+    <div class="scrub" role="slider" tabindex="0" aria-label="Photo" aria-valuemin="1"><i class="st"></i><b class="th"></b></div>
     <button type="button" class="nav prev" aria-label="Previous">${ARROW_L}</button><button type="button" class="nav next" aria-label="Next">${ARROW_R}</button>`;
   document.body.append(layer);
   fill(d);
   track().addEventListener('scroll', onScroll, { passive: true });
-  layer.querySelector('.prog').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) go(+b.dataset.k - idx); });
+  wireScrub(layer.querySelector('.scrub'));
   wireDismiss(layer);
   home.inert = true;
   requestAnimationFrame(() => layer.querySelector('.back').focus({ preventScroll: true }));
@@ -813,6 +821,37 @@ function switchDay(d) {
     fill(d); tr.getAnimations().forEach(a => a.cancel());
     tr.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: RM.matches ? 160 : 420, easing: OUT });
     layer.querySelector('.back').focus({ preventScroll: true });
+  });
+}
+
+/* scrubber: press anywhere on it to jump, drag to scrub through the photos 1:1, let go to settle on the nearest */
+function wireScrub(sc) {
+  let id = null;
+  const at = e => {                                                  // pointer x → continuous slide position
+    const r = sc.getBoundingClientRect(), th = sc.querySelector('.th').offsetWidth, n = track().children.length;
+    const f = Math.max(0, Math.min(1, (e.clientX - r.left - th / 2) / Math.max(1, r.width - th)));
+    return f * (n - 1);
+  };
+  const to = p => { const tr = track(); tr.scrollLeft = p * tr.clientWidth; };
+  sc.addEventListener('pointerdown', e => {
+    if (e.button > 0 || id !== null) return;
+    e.stopPropagation();
+    id = e.pointerId; sc.setPointerCapture(id); sc.classList.add('drag'); track().classList.add('scrubbing');
+    to(at(e));
+  });
+  sc.addEventListener('pointermove', e => { if (e.pointerId === id) to(at(e)); });
+  const up = e => {
+    if (e.pointerId !== id) return; id = null;
+    sc.classList.remove('drag');
+    const tr = track(), k = Math.round(tr.scrollLeft / tr.clientWidth);
+    tr.classList.remove('scrubbing');
+    tr.scrollTo({ left: k * tr.clientWidth, behavior: RM.matches ? 'auto' : 'smooth' });
+  };
+  sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+  sc.addEventListener('keydown', e => {
+    const n = track().children.length;
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -n, End: n }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); go(d); }
   });
 }
 
