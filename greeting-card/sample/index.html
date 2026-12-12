@@ -238,6 +238,13 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
   .snd.mic[aria-pressed="true"] svg{animation:none}
 }
 .t-bleed .date{color:#fff}
+.sl img.bk{display:none}
+/* full-bleed on a wide screen: a portrait photo stretched edge to edge is cropped to a sliver, so show it whole over a soft, blurred copy of itself */
+@media (min-aspect-ratio:1/1){
+  .t-bleed .pic{position:relative;overflow:hidden}
+  .t-bleed .sl img{object-fit:contain;background:none;position:relative}
+  .t-bleed .sl img.bk{display:block;position:absolute;inset:0;object-fit:cover;filter:blur(18px) brightness(.7);transform:scale(1.12)}
+}
 </style>
 </head>
 <body>
@@ -704,7 +711,7 @@ let layer = null, day = 0, ox = 0, oy = 0, idx = 0, prevFocus = null;
 function slides(d) {
   const D = GREETING.days[d], total = D.items.length + 1, lastDay = d === N - 1;
   return D.items.map((it, k) => isPhoto(it)
-    ? `<div class="sl" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${total}"><figure class="fr"><div class="pic"><img src="${src(d, k)}" alt="" draggable="false" ${k > 1 ? 'loading="lazy"' : ''} decoding="async"></div><figcaption class="cap">${esc(it.caption)}</figcaption></figure></div>`
+    ? `<div class="sl" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${total}"><figure class="fr"><div class="pic"><img class="bk" src="${src(d, k)}" alt="" aria-hidden="true" draggable="false" ${k > 1 ? 'loading="lazy"' : ''} decoding="async"><img src="${src(d, k)}" alt="" draggable="false" ${k > 1 ? 'loading="lazy"' : ''} decoding="async"></div><figcaption class="cap">${esc(it.caption)}</figcaption></figure></div>`
     : `<div class="sl note" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${total}">${SPARK}<p class="nt">${esc(it.note)}</p></div>`
   ).join('') + `<div class="sl note" role="group" aria-roledescription="slide" aria-label="${total} of ${total}"><div class="end">${SPARK}<p class="nt">${esc(lastDay ? GREETING.finale : 'Next up: ' + GREETING.days[(d + 1) % N].title)}</p><div class="cta">${lastDay ? '<button type="button" class="btn" data-go="0">Start again</button><button type="button" class="btn ghost" data-close>Back to the candles</button>' : `<button type="button" class="btn" data-go="${d + 1}">Next day</button>`}</div></div></div>`;
 }
@@ -758,10 +765,11 @@ function open(d, x, y) {
   wireDismiss(layer);
   home.inert = true;
   requestAnimationFrame(() => layer.querySelector('.back').focus({ preventScroll: true }));
-  if (RM.matches) { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+  if (RM.matches) { layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }).finished.then(() => { if (layer && !layer.dataset.closing) home.style.visibility = 'hidden'; }, () => {}); return; }
   const D = MOTION.open, R = radius(x, y);
   // Lead: the iris. Together: the ring of light riding its edge, the story settling inside it. Then the top bar.
-  layer.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris });
+  layer.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris })
+    .finished.then(() => { if (layer && !layer.dataset.closing) home.style.visibility = 'hidden'; }, () => {});
   const ring = document.createElement('div'); ring.className = 'ring';
   Object.assign(ring.style, { width: R * 2.2 + 'px', height: R * 2.2 + 'px', left: x - R * 1.1 + 'px', top: y - R * 1.1 + 'px' });
   document.body.append(ring);
@@ -771,13 +779,13 @@ function open(d, x, y) {
 }
 
 function finish() {
-  layer.remove(); layer = null; paused = false; home.inert = false;
+  layer.remove(); layer = null; paused = false; home.inert = false; home.style.visibility = '';
   last = performance.now();
   (prevFocus && prevFocus.isConnected && !prevFocus.closest('.wall') ? prevFocus : null)?.focus({ preventScroll: true });
 }
 function close() {
   if (!layer || layer.dataset.closing) return;
-  layer.dataset.closing = '1';
+  layer.dataset.closing = '1'; home.style.visibility = '';
   const L = layer;
   const t = tileFor(day); if (t) [ox, oy] = t;
   if (RM.matches) { L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished.then(finish); return; }
@@ -805,7 +813,7 @@ function wireDismiss(L) {
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
       if (Math.hypot(dx, dy) < 10) return;
       if (dy < 0 || Math.abs(dy) < Math.abs(dx) * 1.2) { s = null; return; }
-      s.on = true; s.y0 = e.clientY; L.setPointerCapture(s.id); L.classList.add('drag');
+      s.on = true; s.y0 = e.clientY; L.setPointerCapture(s.id); L.classList.add('drag'); home.style.visibility = '';
       L.getAnimations().forEach(a => a.cancel());
     }
     s.d = Math.max(0, e.clientY - s.y0);
@@ -824,7 +832,7 @@ function wireDismiss(L) {
       L.animate([{ transform: from, opacity: 1 }, { transform: `translate3d(0,${H()}px,0) scale(.86)`, opacity: 0 }], { duration: rest, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }).finished.then(finish);
     } else {
       L.style.transform = '';
-      L.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: EASE }).finished.then(() => L.classList.remove('drag'));
+      L.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: EASE }).finished.then(() => { L.classList.remove('drag'); if (layer === L && !L.dataset.closing) home.style.visibility = 'hidden'; });
     }
   };
   L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
