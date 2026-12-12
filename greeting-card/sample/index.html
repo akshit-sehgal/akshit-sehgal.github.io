@@ -769,8 +769,10 @@ function open(d, x, y) {
   // overshoot the farthest corner: the iris's slow tail otherwise leaves a sliver of the wall in that corner for its last moments
   const D = MOTION.open, R = radius(x, y) * 1.15;
   // Lead: the iris. Together: the ring of light riding its edge, the story settling inside it. Then the top bar.
-  layer.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris })
-    .finished.then(() => { if (layer && !layer.dataset.closing) home.style.visibility = 'hidden'; }, () => {});
+  // fill: 'forwards' holds the last circle. Without it, the frame where the finished animation hands back to the
+  // page's own style can drop the clipped layer for one frame, flashing the whole wall
+  const L0 = layer, iris = L0.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris, fill: 'forwards' });
+  iris.finished.then(() => requestAnimationFrame(() => { if (layer === L0 && !L0.dataset.closing) home.style.visibility = 'hidden'; }), () => {});
   const ring = document.createElement('div'); ring.className = 'ring';
   Object.assign(ring.style, { width: R * 2.2 + 'px', height: R * 2.2 + 'px', left: x - R * 1.1 + 'px', top: y - R * 1.1 + 'px' });
   document.body.append(ring);
