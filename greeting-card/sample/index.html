@@ -792,16 +792,37 @@ function open(d, x, y) {
   // overshoot the farthest corner: the iris's slow tail otherwise leaves a sliver of the wall in that corner for its last moments
   const D = MOTION.open, R = radius(x, y) * 1.15;
   // Lead: the iris. Together: the ring of light riding its edge, the story settling inside it. Then the top bar.
-  // fill: 'forwards' holds the last circle. Without it, the frame where the finished animation hands back to the
-  // page's own style can drop the clipped layer for one frame, flashing the whole wall
-  const L0 = layer, iris = L0.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }], { duration: D, easing: MOTION.iris, fill: 'forwards' });
-  iris.finished.then(() => requestAnimationFrame(() => { if (layer === L0 && !L0.dataset.closing) home.style.visibility = 'hidden'; }), () => {});
+  // The iris is stepped from script, one circle per frame, not handed to the compositor. A compositor-run clip-path
+  // animation hands back to the page when it ends, and on some frames that hand-off drew the layer as empty, flashing
+  // the whole wall for one frame. Here the last circle, dropping the clip and hiding the wall all land in one frame.
+  const L0 = layer;
+  irisTo(L0, x, y, 0, R, D, MOTION.iris, () => { L0.style.clipPath = ''; if (layer === L0 && !L0.dataset.closing) home.style.visibility = 'hidden'; });
   const ring = document.createElement('div'); ring.className = 'ring';
   Object.assign(ring.style, { width: R * 2.2 + 'px', height: R * 2.2 + 'px', left: x - R * 1.1 + 'px', top: y - R * 1.1 + 'px' });
   document.body.append(ring);
   ring.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: .9, offset: .7 }, { transform: 'scale(1.06)', opacity: 0 }], { duration: D * 1.1, easing: MOTION.iris }).onfinish = () => ring.remove();
   track().animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: D * 1.1, easing: OUT });
   layer.querySelector('.top').animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: D * .6, delay: D * .45, easing: OUT, fill: 'backwards' });
+}
+
+/* clip-path circle stepped per frame from script (see open() for why). ease is a 'cubic-bezier(a,b,c,d)' string */
+function bezier(str) {
+  const [x1, y1, x2, y2] = str.match(/[\d.]+/g).map(Number);
+  const f = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (f(t, x1, x2) < x) lo = t; else hi = t; } return f(t, y1, y2); };
+}
+function irisTo(el, x, y, r0, r1, ms, ease, done) {
+  if (el._iris) cancelAnimationFrame(el._iris.raf);
+  const e = bezier(ease), st = el._iris = { x, y, r: r0, raf: 0 }, t0 = performance.now();
+  const set = r => { st.r = r; el.style.clipPath = `circle(${r.toFixed(1)}px at ${x}px ${y}px)`; };
+  set(r0);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    set(r0 + (r1 - r0) * e(t));
+    if (t < 1) st.raf = requestAnimationFrame(step); else { st.raf = 0; done && done(); }
+  };
+  st.raf = requestAnimationFrame(step);
 }
 
 function finish() {
@@ -815,8 +836,10 @@ function close() {
   const L = layer;
   const t = tileFor(day); if (t) [ox, oy] = t;
   if (RM.matches) { L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }).finished.then(finish); return; }
-  const R = radius(ox, oy);
-  L.animate([{ clipPath: `circle(${R}px at ${ox}px ${oy}px)` }, { clipPath: `circle(0px at ${ox}px ${oy}px)` }], { duration: MOTION.close, easing: EASE, fill: 'forwards' }).finished.then(finish);
+  // closing mid-open shrinks from the circle it reached, around the same point; otherwise from full, around the day's tile
+  const mid = L._iris && L._iris.raf, [cx, cy, r0] = mid ? [L._iris.x, L._iris.y, L._iris.r] : [ox, oy, radius(ox, oy)];
+  if (mid) { ox = cx; oy = cy; }
+  irisTo(L, cx, cy, r0, 0, MOTION.close * (mid ? Math.max(.4, r0 / radius(cx, cy)) : 1), EASE, finish);
 }
 function switchDay(d) {
   day = d;
@@ -933,7 +956,7 @@ function wireDismiss(L) {
       if (Math.hypot(dx, dy) < 10) return;
       if (dy < 0 || Math.abs(dy) < Math.abs(dx) * 1.2) { s = null; return; }
       s.on = true; s.y0 = e.clientY; L.setPointerCapture(s.id); L.classList.add('drag'); home.style.visibility = '';
-      L.getAnimations().forEach(a => a.cancel());
+      L.getAnimations().forEach(a => a.cancel()); if (L._iris && L._iris.raf) { cancelAnimationFrame(L._iris.raf); L._iris.raf = 0; } L.style.clipPath = '';
     }
     s.d = Math.max(0, e.clientY - s.y0);
     const dt = Math.max(8, e.timeStamp - s.t); s.v = s.v * .3 + ((e.clientY - s.ly) / dt * 1000) * .7; s.t = e.timeStamp; s.ly = e.clientY;
