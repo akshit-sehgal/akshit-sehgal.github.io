@@ -599,7 +599,7 @@ async function startMic() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const ctx = SND.get(), an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .3;
     ctx.createMediaStreamSource(stream).connect(an);
-    mic = { stream, an, buf: new Uint8Array(an.frequencyBinCount), held: 0 };
+    mic = { stream, an, buf: new Uint8Array(an.frequencyBinCount), fbuf: new Float32Array(an.frequencyBinCount), held: 0, t0: performance.now() };
     micBtn.setAttribute('aria-pressed', 'true'); micLabel.textContent = 'Listening. Blow!';
     hint.textContent = 'Blow gently towards your screen';
   } catch (e) {
@@ -640,7 +640,15 @@ function cardFrame(t, dt) {
     let sum = 0; for (let i = 1; i < 28; i++) sum += mic.buf[i];
     const lv = sum / 27 / 255;
     blow += (lv - blow) * Math.min(1, dt * 12);
-    const hard = blow > .42;
+    // a breath is a hiss spread across every pitch; the music box (heard back through the speaker) and voices
+    // are a few sharp peaks. Spectral flatness tells them apart: near 1 for a hiss, near 0 for a tune
+    mic.an.getFloatFrequencyData(mic.fbuf);
+    let lg = 0, ar = 0, n = 0;
+    for (let i = 1; i < 44; i++) { const pw = Math.pow(10, Math.max(-140, mic.fbuf[i]) / 10); lg += Math.log(pw); ar += pw; n++; }
+    const flat = Math.exp(lg / n) / (ar / n + 1e-30);
+    mic.flat = (mic.flat ?? flat) + (flat - (mic.flat ?? flat)) * Math.min(1, dt * 10);
+    // the first moments after the mic opens (the tap, the permission sheet closing) never count
+    const hard = blow > .42 && mic.flat > .08 && performance.now() - mic.t0 > 800;
     cake.classList.toggle('blowing', blow > .25);
     if (hard) mic.held += dt; else mic.held = Math.max(0, mic.held - dt * 2);
     if (mic.held > .32) { mic.held = 0; const lit = cds.filter(c => !c.classList.contains('out')); if (lit.length) toggleCandle(lit[Math.floor(Math.random() * lit.length)]); }
