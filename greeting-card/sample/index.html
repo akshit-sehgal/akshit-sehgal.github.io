@@ -71,6 +71,7 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
 .snd svg{width:20px;height:20px}
 .snd.mic{right:calc(64px + env(safe-area-inset-right))}
 .snd.mic[aria-pressed="true"]{background:#ff9eb8;color:#3b0a24}
+.snd.mic[aria-pressed="true"] .off{display:none}
 /* paper card: reads as one more printed thing lying on the photo wall, not a UI panel over it */
 .plq{transform:perspective(900px) rotate(-3deg)}
 .face{--c-ink:#3b0a24;--c-soft:#6e3c52;--c-rose:#b03a64;color:var(--c-ink);border-radius:12px;background:radial-gradient(120% 90% at 30% 0,#fffaf4 0,#f9efe4 60%,#f3e4d6 100%);box-shadow:0 0 0 1px rgba(59,10,36,.06) inset,0 0 0 6px rgba(255,255,255,.0) inset,0 2px 3px rgba(0,0,0,.28),0 20px 44px rgba(0,0,0,.5)}
@@ -269,7 +270,7 @@ h1{font:600 italic clamp(19px,min(5vw,3.6vh),28px)/1.15 "Fraunces",Georgia,serif
       </div>
     </div>
   </section>
-  <button type="button" class="snd mic" aria-pressed="false" aria-label="Blow out the candles with your mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  <button type="button" class="snd mic" aria-pressed="false" aria-label="Blow out the candles with your mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="off" d="M4 3.5l16 17"/></svg></button>
   <button type="button" class="snd" aria-pressed="false" aria-label="Play music"></button>
   <nav class="keys vh" aria-label="Days"></nav>
   <p class="note-s">Sample photos and words</p>
